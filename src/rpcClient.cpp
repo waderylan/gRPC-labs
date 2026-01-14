@@ -10,7 +10,7 @@ int
 RpcClient::AddWordCount(std::string text) {
   AddWordCountRequest request;
   request.set_text(text);
-  // TODO (Milestone1): implement rest.
+  // Milestone1
   grpc::ClientContext context;
   AddWordCountReply reply;
   Status status = stub_->AddWordCount(&context, request, &reply);
@@ -25,7 +25,7 @@ RpcClient::AddWordCount(std::string text) {
 
 int
 RpcClient::GetAllWordCount() {
-  // TODO (Milestone1): implement
+  // Milestone1
   Empty request;
   grpc::ClientContext context;
   GetAllWordCountReply reply;
