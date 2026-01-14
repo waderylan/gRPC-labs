@@ -18,7 +18,7 @@ class RpcClient {
   RpcClient(std::shared_ptr<grpc::ChannelInterface> channel)
     : stub_(Accumulator::NewStub(channel)) {}
   
-  int AddWordCount(std::string text);
+  int AddWordCount(std::string text, int* cumulative_out = nullptr);
   int GetAllWordCount();
   std::string ResetCounter();
   std::string Shutdown();

@@ -54,6 +54,10 @@ AccumulatorServiceImpl::AddWordCount(ServerContext* context,
   int numWords = countWords(request->text());
   reply->set_word_count(numWords);
   wcSum += numWords;
+  
+  // Milestone 3 - return cumulative word count as well
+  reply->set_cummulative_count(wcSum);
+  
   return Status::OK;
 }
 

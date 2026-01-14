@@ -7,7 +7,7 @@
 #include "accumulator.pb.h"
 
 int
-RpcClient::AddWordCount(std::string text) {
+RpcClient::AddWordCount(std::string text, int* cumulative_out) {
   AddWordCountRequest request;
   request.set_text(text);
   // Milestone1
@@ -16,6 +16,9 @@ RpcClient::AddWordCount(std::string text) {
   Status status = stub_->AddWordCount(&context, request, &reply);
 
   if (status.ok()) {
+    if (cumulative_out != nullptr) {
+      *cumulative_out = reply.cummulative_count();
+    }
     return reply.word_count();
   } else {
     std::cerr << "Error adding word count. Code: " << status.error_code() << "Message: " << status.error_message() << std::endl;

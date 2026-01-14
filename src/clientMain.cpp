@@ -87,11 +87,11 @@ int main(int argc, char** argv) {
     client.Shutdown();
     std::cout << "Shutdown requested." << std::endl;
   } else {
-    // TODO (Milestone3): modify below to use just one RPC.
-    int wc = client.AddWordCount(inputText);
-    int wcSum = client.GetAllWordCount();
+    // Milestone3 - use just one RPC.
+    int sum = -1;
+    int wc = client.AddWordCount(inputText, &sum);
     std::cout << "Word count: " << wc << std::endl
-              << "Sum of all word counts: " << wcSum << std::endl;
+              << "Sum of all word counts: " << sum << std::endl;
   }
 
   return 0;
