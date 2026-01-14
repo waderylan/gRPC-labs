@@ -33,7 +33,9 @@ class AccumulatorServiceImpl final : public Accumulator::Service {
                       GetAllWordCountReply* reply) override;
   Status Shutdown(ServerContext* context, const Empty* request,
                   StandardReply* reply) override;
-  //TODO (Milestone2): define ResetCounter.
+  //Milestone2
+  Status ResetCounter(ServerContext* context, const Empty* request,
+                  StandardReply* reply) override;
 
   int countWords(const std::string& text);
 

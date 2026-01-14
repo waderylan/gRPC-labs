@@ -39,13 +39,24 @@ RpcClient::GetAllWordCount() {
     return -1;
   }
 
-  return -1;
 }
 
 std::string
 RpcClient::ResetCounter() {
-  // TODO: implement.
-  return "Not implemented";
+  // Milestone 2
+  Empty request;
+  grpc::ClientContext context;
+  StandardReply reply;
+
+  Status status = stub_->ResetCounter(&context, request, &reply);
+
+  if (status.ok()) {
+    return reply.message();
+  } else {
+    std::cerr << "Error reseting word counter. Code: " << status.error_code() << "Message: " << status.error_message() << std::endl;
+    return "Failed to reset counter.";
+  }
+
 }
 
 std::string

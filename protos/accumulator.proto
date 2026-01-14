@@ -7,6 +7,7 @@ service Accumulator {
   rpc AddWordCount(AddWordCountRequest) returns (AddWordCountReply) {}
   rpc GetAllWordCount(Empty) returns (GetAllWordCountReply) {}
   rpc Shutdown(Empty) returns (StandardReply) {}
+  rpc ResetCounter(Empty) returns (StandardReply) {}
 }
 
 message Empty {}

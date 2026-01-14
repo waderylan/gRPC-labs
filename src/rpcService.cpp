@@ -1,4 +1,5 @@
 #include "rpcService.h"
+#include <grpcpp/support/status.h>
 #include <memory>
 #include <string>
 #include <thread>
@@ -6,6 +7,7 @@
 
 #include <grpcpp/grpcpp.h>
 #include "accumulator.grpc.pb.h"
+#include "accumulator.pb.h"
 
 #define UNUSED(expr) (void)(expr)
 
@@ -67,7 +69,21 @@ AccumulatorServiceImpl::GetAllWordCount(ServerContext* context,
   return Status::OK;
 }
 
-// TODO (Milestone2): implement ResetCounter handler
+// Milestone2
+Status
+AccumulatorServiceImpl::ResetCounter(ServerContext* context, 
+    const Empty* request,
+    StandardReply* reply) {
+  UNUSED(context);
+  UNUSED(request);
+
+  wcSum = 0;
+  std::string replyMsg("Word counter reset.");
+  reply->set_message(replyMsg);
+
+  return Status::OK;
+  }
+  
 
 Status
 AccumulatorServiceImpl::Shutdown(ServerContext* context, const Empty* request,

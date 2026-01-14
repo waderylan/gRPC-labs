@@ -79,7 +79,10 @@ int main(int argc, char** argv) {
   RpcClient client(channel);
 
   if (resetCounter) {
-    // TODO: implement
+    // Milestone 2
+    client.ResetCounter();
+    std::cout << "Reset counter." << std::endl;
+
   } else if (shutdownServer) {
     client.Shutdown();
     std::cout << "Shutdown requested." << std::endl;
