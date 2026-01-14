@@ -49,6 +49,9 @@ AccumulatorServiceImpl::AddWordCount(ServerContext* context,
   // TODO (Milestone1): implement
   // You may use AccumulatorServiceImpl::countWords().
   // Use wcSum variable to keep track the accumulated word counts.
+  int numWords = countWords(request->text());
+  reply->set_word_count(numWords);
+  wcSum += numWords;
   return Status::OK;
 }
 
@@ -60,6 +63,7 @@ AccumulatorServiceImpl::GetAllWordCount(ServerContext* context,
   UNUSED(request);
 
   // TODO (Milestone1): implement
+  reply->set_cummulative_count(wcSum);
   return Status::OK;
 }
 
