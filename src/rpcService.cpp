@@ -62,6 +62,7 @@ AccumulatorServiceImpl::AddWordCount(ServerContext* context,
   this->logger->info("Example log attached to the span.");
 #endif
 
+  sleep(1);
   int newly_added = countWords(request->text());
   this->wcSum += newly_added;
   reply->set_word_count(newly_added);

@@ -3,6 +3,7 @@
 #include <memory>
 #include <string>
 #include <utility>
+#include <chrono>
 
 #include <grpcpp/grpcpp.h>
 #include "accumulator.grpc.pb.h"
@@ -28,6 +29,9 @@ RpcClient::AddWordCount(std::string text) {
   request.set_text(text);
   grpc::ClientContext context;
   AddWordCountReply reply;
+
+  context.set_deadline(std::chrono::system_clock::now() + std::chrono::milliseconds(500));
+  
   Status status = stub_->AddWordCount(&context, request, &reply);
   if (status.ok()) {
     return {reply.word_count(), reply.cummulative_count()};
