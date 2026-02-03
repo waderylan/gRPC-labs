@@ -51,6 +51,7 @@ class UnackedRpcResults {
     void resetRecord(uint64_t clientId,
                      uint64_t rpcId);
     bool isRpcAcked(uint64_t clientId, uint64_t rpcId);
+    std::string* getResultPtr(uint64_t clientId, uint64_t rpcId);
 
   private:
     void cleanByTimeout();

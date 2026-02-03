@@ -18,6 +18,9 @@ message Empty {
 
 message AddWordCountRequest {
   string text = 1;
+  uint64 clientid = 2;
+  uint64 rpcid = 3;
+  uint64 ackid = 4;
 }
 
 message AddWordCountReply {

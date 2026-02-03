@@ -29,6 +29,10 @@ RpcClient::RpcClient(std::shared_ptr<grpc::ChannelInterface> channel)
 std::pair<int, int> RpcClient::AddWordCount(std::string text) {
   AddWordCountRequest request;
   request.set_text(text);
+  request.set_clientid(clientId);
+  request.set_rpcid(rpcTracker.newRpcId());
+  request.set_ackid(rpcTracker.ackId());
+
   AddWordCountReply reply;
   Status status;
 
@@ -57,7 +61,7 @@ std::pair<int, int> RpcClient::AddWordCount(std::string text) {
       retrySpan->SetAttribute("attempts_used", attempt + 1);
       retrySpan->End();
 #endif
-
+      rpcTracker.rpcFinished(request.rpcid());
       return {reply.word_count(), reply.cummulative_count()};
     } else {
       const auto code = status.error_code();
@@ -67,12 +71,13 @@ std::pair<int, int> RpcClient::AddWordCount(std::string text) {
                 << " msg: " << status.error_message().c_str()
                 << " timeout: " << attemptTimeout.count() << "ms" << " Backoff: " << backoffMs
                 << std::endl;
-      spdlog::warn("ResetCounter attempt {} failed: code={} msg='{}' timeout={}ms", attempt + 1,
+      spdlog::warn("AddWordCount attempt {} failed: code={} msg='{}' timeout={}ms", attempt + 1,
                    static_cast<int>(code), status.error_message(), attemptTimeout.count());
 
       if (code == grpc::StatusCode::DEADLINE_EXCEEDED || code == grpc::StatusCode::UNAVAILABLE) {
         std::this_thread::sleep_for(std::chrono::milliseconds(backoffMs));
       } else {
+
         break;
       }
     }
@@ -131,6 +136,7 @@ std::string RpcClient::ResetCounter() {
 
     if (status.ok()) {
     // TODO (Milestone 3): record rpcFinished to rpcTracker.
+    rpcTracker.rpcFinished(request.rpcid());
 #ifdef TRACING
       retrySpan->SetAttribute("final_status", "OK");
       retrySpan->SetAttribute("attempts_used", attempt + 1);

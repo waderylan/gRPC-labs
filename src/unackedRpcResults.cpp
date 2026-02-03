@@ -115,8 +115,11 @@ UnackedRpcHandle::isDuplicate()
  */
 bool
 UnackedRpcHandle::isInProgress()
-{
-    return respPtr == nullptr;
+{    
+    if (respPtr == nullptr) {
+        return true;
+    }
+    return respPtr->empty();
 }
 
 /**
@@ -140,6 +143,7 @@ UnackedRpcHandle::recordCompletion(std::string& response)
 {
     // Record the saved RpcResult pointer.
     rpcResults->recordCompletion(clientId, rpcId, response);
+    respPtr = rpcResults->getResultPtr(clientId, rpcId);
     // respPtr = &response; // TODO fix. Must get from UnackedRpcResults.
 }
 
@@ -391,6 +395,17 @@ UnackedRpcResults::isRpcAcked(uint64_t clientId, uint64_t rpcId)
         return client->maxAckId >= rpcId;
     }
 }
+
+std::string*
+UnackedRpcResults::getResultPtr(uint64_t clientId, uint64_t rpcId)
+{
+    Lock lock(mutex);
+    Client* client = getClientRecord(clientId, lock);
+    if (client == NULL) return nullptr;
+    if (!client->hasRecord(rpcId)) return nullptr;
+    return client->result(rpcId);
+}
+
 
 /**
  * Clean up stale clients who haven't communicated long.

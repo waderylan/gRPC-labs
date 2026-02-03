@@ -62,12 +62,37 @@ AccumulatorServiceImpl::AddWordCount(ServerContext* context,
   this->logger->info("Example log attached to the span.");
 #endif
 
+  uint64_t clientId = request->clientid();
+  uint64_t rpcId = request->rpcid();
+  uint64_t ackId = request->ackid();
+  UnackedRpcHandle rh(&unackedRpcResults, context->deadline(),
+      clientId, rpcId, ackId);
+
+  if (rh.isDuplicate()) {
+    if (rh.isInProgress()) {
+      return Status(StatusCode::UNAVAILABLE, "RPC in progress, please retry later.");
+    }
+
+    std::string& saved = rh.savedResponse();
+
+    if (!reply->ParseFromString(saved)) {
+      return Status(StatusCode::INTERNAL, "Failed to parse saved response");
+    }
+
+    return Status::OK;
+  }
+
   std::this_thread::sleep_for(std::chrono::seconds(5));
 
   int newly_added = countWords(request->text());
   this->wcSum += newly_added;
   reply->set_word_count(newly_added);
   reply->set_cummulative_count(this->wcSum);
+
+  std::string serialized;
+  reply->SerializeToString(&serialized);
+
+  rh.recordCompletion(serialized);
 
 #ifdef TRACING
   }
@@ -104,22 +129,35 @@ AccumulatorServiceImpl::ResetCounter(ServerContext* context,
   UnackedRpcHandle rh(&unackedRpcResults, context->deadline(),
       clientId, rpcId, ackId);
   if (rh.isDuplicate()) {
+    if (rh.isInProgress()) {
+      return Status(StatusCode::UNAVAILABLE, "RPC in progress, please retry later.");
+    }
+
     // Duplicate RPC, return the saved response.
-    // TODO (Milestone 3): update the following line to parse the serialized reply.
-    reply->set_message(rh.savedResponse());
+    // (Milestone 3): update the following line to parse the serialized reply.
+    const std::string saved = rh.savedResponse();
+
+    if (!reply->ParseFromString(saved)) {
+      return Status(StatusCode::INTERNAL, "Failed to parse saved response");
+    }
+
     return Status::OK;
   }
 
   std::string replyMsg("Reset Counter invoked.");
+
   reply->set_message(replyMsg);
   this->wcSum = 0;
 
-  // TODO: remove this sleep after Milestone 3.
+  // remove this sleep after Milestone 3.
   // Sleep for 5 seconds to simulate a long processing time.
-  std::this_thread::sleep_for(std::chrono::seconds(5));
+  // std::this_thread::sleep_for(std::chrono::seconds(5));
 
-  // TODO (Milestone 3): update the following line to save the serialized reply.
-  rh.recordCompletion(replyMsg);
+  // (Milestone 3): update the following line to save the serialized reply.
+  std::string serialized;
+  reply->SerializeToString(&serialized);
+
+  rh.recordCompletion(serialized);
   return Status::OK;
 }
 
