@@ -115,11 +115,8 @@ UnackedRpcHandle::isDuplicate()
  */
 bool
 UnackedRpcHandle::isInProgress()
-{    
-    if (respPtr == nullptr) {
-        return true;
-    }
-    return respPtr->empty();
+{
+    return (respPtr == nullptr) || respPtr->empty();
 }
 
 /**
@@ -142,9 +139,7 @@ void
 UnackedRpcHandle::recordCompletion(std::string& response)
 {
     // Record the saved RpcResult pointer.
-    rpcResults->recordCompletion(clientId, rpcId, response);
-    respPtr = rpcResults->getResultPtr(clientId, rpcId);
-    // respPtr = &response; // TODO fix. Must get from UnackedRpcResults.
+    respPtr = rpcResults->recordCompletion(clientId, rpcId, response);
 }
 
 /**
@@ -278,7 +273,7 @@ UnackedRpcResults::checkDuplicate(std::chrono::system_clock::time_point deadline
  *      If true, no-op if RPC is already acked instead of assertion failure.
  *      This flag is used to prevent error during relocation by log cleaner.
  */
-void
+std::string*
 UnackedRpcResults::recordCompletion(uint64_t clientId,
                                       uint64_t rpcId,
                                       std::string& response,
@@ -287,22 +282,25 @@ UnackedRpcResults::recordCompletion(uint64_t clientId,
     Lock lock(mutex);
     Client* client = getClientRecord(clientId, lock);
     if (ignoreIfAcked && client == NULL) {
-        return;
+        return nullptr;
     }
 
     assert(client != NULL);
 
     if (ignoreIfAcked && client->maxAckId >= rpcId) {
-        return;
+        return nullptr;
     }
     assert(client->maxRpcId >= rpcId);
 
+    std::string* resultPtr = nullptr;
     // If a client cancels an RPC, the current RPC may have been acked while
     // being processed. In this case, we can just delete the completion record.
     if (client->maxAckId < rpcId) {
         client->updateResult(rpcId, response);
+        resultPtr = client->result(rpcId);
     }
     client->numRpcsInProgress--;
+    return resultPtr;
 }
 
 /**
@@ -395,17 +393,6 @@ UnackedRpcResults::isRpcAcked(uint64_t clientId, uint64_t rpcId)
         return client->maxAckId >= rpcId;
     }
 }
-
-std::string*
-UnackedRpcResults::getResultPtr(uint64_t clientId, uint64_t rpcId)
-{
-    Lock lock(mutex);
-    Client* client = getClientRecord(clientId, lock);
-    if (client == NULL) return nullptr;
-    if (!client->hasRecord(rpcId)) return nullptr;
-    return client->result(rpcId);
-}
-
 
 /**
  * Clean up stale clients who haven't communicated long.
